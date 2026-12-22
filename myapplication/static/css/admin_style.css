@@ -1,0 +1,253 @@
+@import url("./customer_style.css");
+
+/* Dream Homes Admin — Navy & Gold Extensions */
+.admin-shell {
+  padding: 28px 0 48px;
+}
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.admin-title {
+  margin: 0;
+  color: var(--navy, #0b192c);
+  font-size: 1.75rem;
+}
+
+.admin-subtitle {
+  margin: 4px 0 0;
+  color: #475569;
+  font-size: 0.95rem;
+}
+
+.admin-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.admin-card {
+  background: #ffffff;
+  border: 1px solid rgba(11, 25, 44, 0.12);
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: 0 8px 24px rgba(11, 25, 44, 0.06);
+}
+
+.admin-filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.admin-filters input,
+.admin-filters select {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  min-width: 170px;
+}
+
+.admin-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(11, 25, 44, 0.12);
+  background: #ffffff;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.admin-table th {
+  background: #0b192c;
+  color: #d4af37;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-table tr:last-child td {
+  border-bottom: none;
+}
+
+.avatar-sm,
+.avatar-md,
+.avatar-lg {
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #d4af37;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b192c;
+  color: #d4af37;
+  font-weight: 700;
+}
+
+.avatar-sm {
+  width: 40px;
+  height: 40px;
+  font-size: 0.95rem;
+}
+
+.avatar-md {
+  width: 72px;
+  height: 72px;
+  font-size: 1.4rem;
+}
+
+.avatar-lg {
+  width: 96px;
+  height: 96px;
+  font-size: 1.9rem;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.status-approved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-pending {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.status-hold {
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+.status-rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.btn-gold {
+  background: #d4af37;
+  color: #0b192c;
+  border: 1px solid #c59b27;
+}
+
+.btn-navy {
+  background: #0b192c;
+  color: #ffffff;
+  border: 1px solid #0b192c;
+}
+
+.btn-approve {
+  background: #15803d;
+  color: #ffffff;
+  border: none;
+}
+
+.btn-hold {
+  background: #eab308;
+  color: #0b192c;
+  border: none;
+}
+
+.btn-reject {
+  background: #dc2626;
+  color: #ffffff;
+  border: none;
+}
+
+.btn-sm {
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.row-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.inline-form {
+  display: inline;
+  margin: 0;
+}
+
+.roles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.role-card {
+  background: #ffffff;
+  border: 1px solid rgba(11, 25, 44, 0.14);
+  border-top: 4px solid #d4af37;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 6px 18px rgba(11, 25, 44, 0.05);
+}
+
+.role-card h3 {
+  margin: 0 0 6px;
+  color: #0b192c;
+}
+
+.role-meta {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-bottom: 10px;
+}
+
+.form-grid {
+  display: grid;
+  gap: 14px;
+  max-width: 640px;
+}
+
+.form-group label {
+  display: block;
+  font-weight: 600;
+  color: #0b192c;
+  margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+}

@@ -1,0 +1,19 @@
+<!-- myapplication/templates/admin/user_detail.html -->
+{% extends "base.html" %}
+{% block title %}{{ user.full_name }} — Dream Homes{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span class="eyebrow">User Profile</span><h1 class="admin-title">{{ user.full_name }}</h1></div>
+  <div class="row-actions">
+    <a class="btn btn-primary" href="{{ url_for('admin.edit_user', user_id=user.id) }}">Edit</a>
+    <a class="btn btn-outline" href="{{ url_for('admin.users') }}">Back to Users</a>
+  </div>
+</div>
+<div class="panel" style="max-width: 680px; display: grid; gap: 10px;">
+  <p><strong>Email:</strong> {{ user.email }}</p>
+  <p><strong>Phone:</strong> {{ phone_value or '—' }}</p>
+  <p><strong>Role:</strong> {{ user.role }}</p>
+  <p><strong>Auth Provider:</strong> {{ user.auth_provider }}</p>
+  <p><strong>Status:</strong> <span class="badge-soft">{{ user.approval_status }}</span></p>
+</div>
+{% endblock %}

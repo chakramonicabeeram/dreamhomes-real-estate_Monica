@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Register — Dream Homes{% endblock %}
+{% block content %}
+<div class="auth-box panel">
+  <span class="eyebrow">Get Started</span>
+  <h1 class="section-title" style="font-size: 28px; margin-bottom: 6px;">Create Your Account</h1>
+  <p class="muted" style="margin-top: 0;">Or skip manual registration and <a href="{{ url_for('auth.google_login') }}">continue with Google Mail</a>.</p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div style="display: grid; gap: 8px; margin-bottom: 14px;">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else category }}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <form method="post" action="{{ url_for('auth.register') }}" style="display: grid; gap: 14px; margin-top: 14px;">
+    {% if csrf_token is defined %}
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    {% endif %}
+
+    <div>
+      <label for="reg-full-name">Full Name *</label>
+      <input
+        id="reg-full-name"
+        class="form-control"
+        type="text"
+        name="full_name"
+        value="{{ request.form.get('full_name', '') }}"
+        required
+        minlength="2"
+        placeholder="Full Name"
+      />
+    </div>
+
+    <div>
+      <label for="reg-email">Email Address *</label>
+      <input
+        id="reg-email"
+        class="form-control"
+        type="email"
+        name="email"
+        value="{{ request.form.get('email', '') }}"
+        required
+        placeholder="you@example.com"
+      />
+    </div>
+
+    <div>
+      <label for="reg-phone">Mobile Number</label>
+      <input
+        id="reg-phone"
+        class="form-control"
+        type="tel"
+        name="phone"
+        value="{{ request.form.get('phone', '') }}"
+        pattern="[0-9+\-\s]{7,20}"
+        placeholder="Phone number"
+      />
+    </div>
+
+    <div>
+      <label for="reg-role">Account Role *</label>
+      {% set selected_role = request.form.get('role', 'customer') %}
+      <select id="reg-role" class="form-select" name="role" required>
+        <option value="customer" {% if selected_role == 'customer' %}selected{% endif %}>Customer</option>
+        <option value="broker" {% if selected_role == 'broker' %}selected{% endif %}>Broker</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="reg-password">Password *</label>
+      <input
+        id="reg-password"
+        class="form-control"
+        type="password"
+        name="password"
+        required
+        minlength="6"
+        placeholder="At least 6 characters"
+      />
+    </div>
+
+    <button class="btn btn-gold" type="submit">Register</button>
+  </form>
+
+  <p class="muted" style="margin-top: 16px; font-size: 13px;">
+    Already have an account? <a href="{{ url_for('auth.login') }}" style="color: var(--gold-dark); font-weight: 700;">Sign in</a>
+  </p>
+</div>
+{% endblock %}

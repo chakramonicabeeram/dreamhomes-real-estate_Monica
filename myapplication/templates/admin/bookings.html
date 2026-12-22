@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Bookings &amp; Payments — Dream Homes{% endblock %}
+{% block content %}
+{% set role_name = (session.get("role") or "")|lower %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">Sales &amp; Finance</span>
+    <h1 class="admin-title">Bookings &amp; Payments</h1>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('admin.dashboard') }}">Back to Dashboard</a>
+</div>
+
+<div class="panel">
+  <form class="admin-filters" method="get" action="{{ url_for('admin.bookings') }}">
+    <select name="status">
+      <option value="">All Booking Statuses</option>
+      {% for s in ["Pending Approval", "Confirmed", "Booked", "Rejected", "Cancelled"] %}
+        <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-primary" type="submit">Filter</button>
+  </form>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Code</th><th>Property</th><th>Customer</th><th>Amount</th><th>Paid</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+          {% set paid_total = b.payments.all() | map(attribute='amount') | sum %}
+          <tr>
+            <td><strong>{{ b.booking_code }}</strong></td>
+            <td>{{ b.property.title if b.property else b.property_id }}</td>
+            <td>{{ b.customer.full_name if b.customer else b.customer_id }}</td>
+            <td>₹ {{ "{:,.0f}".format(b.booking_amount or 0) }}</td>
+            <td>₹ {{ "{:,.0f}".format(paid_total or 0) }}</td>
+            <td><span class="badge-soft">{{ b.status }}</span></td>
+            <td>
+              <div class="row-actions">
+                {% if role_name in ("super_admin", "admin", "sales_manager") %}
+                  <form class="inline-form" method="post" action="{{ url_for('admin.update_booking_status', booking_id=b.id) }}">
+                    <input type="hidden" name="status" value="Confirmed" />
+                    <button class="btn-sm btn-approve" type="submit">Approve</button>
+                  </form>
+                  <form class="inline-form" method="post" action="{{ url_for('admin.update_booking_status', booking_id=b.id) }}">
+                    <input type="hidden" name="status" value="Rejected" />
+                    <button class="btn-sm btn-reject" type="submit">Reject</button>
+                  </form>
+                {% endif %}
+                {% if role_name in ("super_admin", "admin", "accounts_exec") %}
+                  <form class="inline-form row-actions" method="post" action="{{ url_for('admin.record_payment', booking_id=b.id) }}">
+                    <input style="width: 110px;" class="form-control" type="number" step="0.01" min="1" name="amount" required placeholder="₹ Amt" />
+                    <select style="width: 100px;" class="form-select" name="payment_mode">
+                      <option value="UPI">UPI</option>
+                      <option value="NEFT">NEFT</option>
+                      <option value="Card">Card</option>
+                      <option value="Cash">Cash</option>
+                    </select>
+                    <button class="btn-sm btn-gold" type="submit">Pay</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="muted">No bookings found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

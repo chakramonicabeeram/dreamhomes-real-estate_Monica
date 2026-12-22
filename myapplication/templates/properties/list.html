@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Properties — Dream Homes{% endblock %}
+{% block content %}
+{% set role_name = (session.get("role") or "")|lower %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">Inventory Catalog</span>
+    <h1 class="admin-title">Properties</h1>
+  </div>
+  <div class="row-actions">
+    {% if can_manage or role_name in ("super_admin", "admin", "sales_manager", "doc_exec") %}
+      <a class="btn btn-gold" href="{{ url_for('property.create_property') }}">Add Property</a>
+    {% endif %}
+    {% if role_name in ("super_admin", "admin") %}
+      <a class="btn btn-outline" href="{{ url_for('admin.dashboard') }}">Admin Dashboard</a>
+    {% endif %}
+  </div>
+</div>
+
+<form class="panel admin-filters" method="get" action="{{ url_for('property.list_properties') }}" style="margin-bottom: 24px;">
+  <input type="text" name="q" value="{{ q or '' }}" placeholder="Search title, code, location, city" />
+  <select name="project_id">
+    <option value="">All Projects</option>
+    {% for proj in projects or [] %}
+      <option value="{{ proj.id }}" {% if selected_project_id == proj.id %}selected{% endif %}>{{ proj.project_name }}</option>
+    {% endfor %}
+  </select>
+  <select name="type">
+    <option value="">All Types</option>
+    {% for t in ["Plot", "Villa", "Apartment", "Independent House", "Commercial", "Shop", "Office"] %}
+      <option value="{{ t }}" {% if selected_type == t %}selected{% endif %}>{{ t }}</option>
+    {% endfor %}
+  </select>
+  <select name="status">
+    <option value="">All Statuses</option>
+    {% for s in ["Available", "Booking Pending Approval", "Reserved", "Booked", "Sold"] %}
+      <option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <input type="text" name="phase" value="{{ phase or '' }}" placeholder="Phase" />
+  <input type="text" name="sector" value="{{ sector or '' }}" placeholder="Sector" />
+  <select name="facing">
+    <option value="">Any Facing</option>
+    {% for f in ["North", "South", "East", "West", "North-East"] %}
+      <option value="{{ f }}" {% if facing == f %}selected{% endif %}>{{ f }}</option>
+    {% endfor %}
+  </select>
+  <input type="number" step="1000" min="0" name="min_price" value="{{ min_price or '' }}" placeholder="Min Price (₹)" />
+  <input type="number" step="1000" min="0" name="max_price" value="{{ max_price or '' }}" placeholder="Max Price (₹)" />
+  <input type="number" step="10" min="0" name="min_area" value="{{ min_area or '' }}" placeholder="Min Area (sq ft)" />
+  <input type="number" step="10" min="0" name="max_area" value="{{ max_area or '' }}" placeholder="Max Area (sq ft)" />
+  <div class="row-actions">
+    <button class="btn btn-primary" type="submit">Filter</button>
+    <a class="btn btn-outline" href="{{ url_for('property.list_properties') }}">Reset</a>
+  </div>
+</form>
+
+{% if properties %}
+  <div class="grid-3">
+    {% for prop in properties %}
+      <article class="prop-card">
+        {% if prop.image_url %}
+          {% set img_src = prop.image_url if (prop.image_url.startswith('http://') or prop.image_url.startswith('https://')) else url_for('static', filename=prop.image_url) %}
+          <img src="{{ img_src }}" alt="{{ prop.title }}" />
+        {% endif %}
+        <div class="prop-card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <span class="badge-soft">{{ prop.property_type }}</span>
+            <span class="muted" style="font-size: 12px; font-weight: 700;">{{ prop.status }}</span>
+          </div>
+          <h2 class="section-title" style="margin: 4px 0 0;">{{ prop.title }}</h2>
+          <p class="muted" style="margin: 0; font-size: 13px;">{{ prop.location }}, {{ prop.city }} ({{ prop.property_code }})</p>
+          <p class="muted" style="margin: 0; font-size: 13px;">
+            {% if prop.area_sqft %}{{ prop.area_sqft }} sq ft{% endif %}
+            {% if prop.facing %} • {{ prop.facing }}{% endif %}
+          </p>
+          <div style="margin-top: auto; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="prop-price">₹ {{ "{:,.0f}".format(prop.price or 0) }}</span>
+            <div class="row-actions">
+              <a class="btn btn-primary" href="{{ url_for('property.property_detail', property_id=prop.id) }}">View Unit</a>
+              {% if can_manage %}
+                <a class="btn btn-outline" href="{{ url_for('property.edit_property', property_id=prop.id) }}">Edit</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="panel">
+    <p class="muted" style="margin: 0;">No properties match your current filter.</p>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+<!-- myapplication/templates/auth/profile.html -->
+{% extends "base.html" %}
+{% block title %}My Profile — Dream Homes{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span class="eyebrow">Account</span><h1 class="admin-title">My Profile</h1></div>
+</div>
+<form class="panel" method="post" enctype="multipart/form-data" style="max-width: 600px; display: grid; gap: 14px;">
+  <div><label>Full Name *</label><input class="form-control" type="text" name="full_name" required minlength="2" value="{{ user.full_name }}" /></div>
+  <div><label>Email</label><input class="form-control" type="email" value="{{ user.email }}" disabled /></div>
+  <div><label>Phone</label><input class="form-control" type="tel" name="phone" value="{{ phone_value }}" /></div>
+  <div><label>Profile Photo</label><input class="form-control" type="file" name="profile_photo" accept=".png,.jpg,.jpeg,.webp" /></div>
+  <button class="btn btn-primary" type="submit">Update Profile</button>
+</form>
+{% endblock %}

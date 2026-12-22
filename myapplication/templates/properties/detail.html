@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ prop.title }} — Dream Homes{% endblock %}
+{% block content %}
+{% set role_name = (session.get("role") or "")|lower %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">{{ prop.property_code }} • {{ prop.property_type }}</span>
+    <h1 class="admin-title">{{ prop.title }}</h1>
+    <p class="muted" style="margin: 4px 0 0;">{{ prop.location }}, {{ prop.city }}</p>
+  </div>
+  <div class="row-actions">
+    <span class="badge-soft">{{ prop.status }}</span>
+    {% if can_manage %}
+      <a class="btn btn-gold" href="{{ url_for('property.edit_property', property_id=prop.id) }}">Edit / Upload Images</a>
+    {% endif %}
+    {% if role_name in ("super_admin", "admin") %}
+      <form class="inline-form" method="post" action="{{ url_for('property.delete_property', property_id=prop.id) }}" onsubmit="return confirm('Delete this property permanently?');">
+        <button class="btn btn-reject" type="submit">Delete Property</button>
+      </form>
+    {% endif %}
+    <a class="btn btn-outline" href="{{ url_for('property.list_properties') }}">Back to Catalog</a>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="panel">
+    {% if prop.image_url %}
+      {% set img_src = prop.image_url if (prop.image_url.startswith('http://') or prop.image_url.startswith('https://')) else url_for('static', filename=prop.image_url) %}
+      <img class="prop-detail-media" src="{{ img_src }}" alt="{{ prop.title }}" style="margin-bottom: 16px;" />
+    {% endif %}
+
+    {% set gallery = prop.images.all() %}
+    {% if gallery %}
+      <h3 class="section-title" style="font-size: 16px;">Property Gallery</h3>
+      <div class="gallery-grid" style="margin-bottom: 18px;">
+        {% for g in gallery %}
+          {% set g_src = g.image_url if (g.image_url.startswith('http://') or g.image_url.startswith('https://')) else url_for('static', filename=g.image_url) %}
+          <div class="gallery-item">
+            <img src="{{ g_src }}" alt="{{ g.caption or prop.title }}" />
+            {% if can_manage %}
+              <form method="post" action="{{ url_for('property.delete_property_image', property_id=prop.id, image_id=g.id) }}" style="margin-top: 6px;">
+                <button class="btn-sm btn-reject" style="width: 100%;" type="submit">Delete Image</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <h2 class="section-title">Property Specifications</h2>
+    <p class="prop-price">₹ {{ "{:,.0f}".format(prop.price or 0) }}</p>
+    <div class="prop-meta-row" style="margin-bottom: 14px;">
+      <span>Area: <strong>{{ prop.area_sqft or "—" }}</strong> sq ft</span>
+      <span>•</span>
+      <span>Phase: <strong>{{ prop.phase or "—" }}</strong></span>
+      <span>•</span>
+      <span>Sector: <strong>{{ prop.sector or "—" }}</strong></span>
+      <span>•</span>
+      <span>Facing: <strong>{{ prop.facing or "—" }}</strong></span>
+    </div>
+    <p style="margin-bottom: 0;">{{ prop.description or "Detailed specifications available with Dream Homes sales team." }}</p>
+  </div>
+
+  <div style="display: grid; gap: 20px;">
+    <div class="panel">
+      <h2 class="section-title">Book or Reserve Unit</h2>
+      {% if session.get("user_id") and prop.status == "Available" %}
+        <form method="post" action="{{ url_for('customer.create_booking', property_id=prop.id) }}" style="display: grid; gap: 12px;">
+          <div>
+            <label for="token-amount">Booking / Token Amount (₹) *</label>
+            <input id="token-amount" class="form-control" type="number" step="0.01" min="1" name="token_amount" required placeholder="e.g., 100000" />
+          </div>
+          <div>
+            <label for="booking-notes">Notes</label>
+            <textarea id="booking-notes" class="form-control" name="notes" rows="2" placeholder="Optional remarks"></textarea>
+          </div>
+          <button class="btn btn-gold" type="submit">Submit Booking Request</button>
+        </form>
+      {% elif not session.get("user_id") %}
+        <p class="muted" style="margin-bottom: 12px;">Please sign in (or use Google Mail login) to submit a booking request.</p>
+        <a class="btn btn-primary" href="{{ url_for('auth.login') }}">Login to Book</a>
+      {% else %}
+        <p class="muted" style="margin: 0;">This property is currently <strong>{{ prop.status }}</strong>.</p>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <h2 class="section-title">Schedule a Site Visit</h2>
+      <form method="post" action="{{ url_for('customer.schedule_visit', property_id=prop.id) }}" style="display: grid; gap: 12px;">
+        <div>
+          <label for="visitor-name">Visitor Full Name *</label>
+          <input id="visitor-name" class="form-control" type="text" name="visitor_name" value="{{ session.get('full_name', '') }}" required />
+        </div>
+        <div>
+          <label for="visitor-phone">Visitor Phone Number *</label>
+          <input id="visitor-phone" class="form-control" type="tel" name="visitor_phone" required pattern="[0-9+\-\s]{7,20}" placeholder="Phone Number" />
+        </div>
+        <div>
+          <label for="visit-date">Preferred Visit Date &amp; Time *</label>
+          <input id="visit-date" class="form-control" type="datetime-local" name="visit_date" required />
+        </div>
+        <div>
+          <label for="visit-notes">Notes</label>
+          <input id="visit-notes" class="form-control" type="text" name="notes" placeholder="Optional notes" />
+        </div>
+        <button class="btn btn-outline" type="submit">Request Site Visit</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

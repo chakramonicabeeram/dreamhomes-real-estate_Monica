@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Customer Portal — Dream Homes{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">Buyer Portal</span>
+    <h1 class="admin-title">My Bookings &amp; Visits</h1>
+  </div>
+  <div class="row-actions">
+    <a class="btn btn-gold" href="{{ url_for('property.list_properties') }}">Browse Properties</a>
+    <a class="btn btn-outline" href="{{ url_for('auth.profile') }}">My Profile</a>
+  </div>
+</div>
+
+{% set total_amount = bookings | map(attribute='booking_amount') | select('number') | sum %}
+<div class="grid-3" style="margin-bottom: 20px;">
+  <div class="stat-card"><small>Active Bookings</small><strong>{{ bookings | length }}</strong></div>
+  <div class="stat-card"><small>Total Booking Amount</small><strong>₹ {{ "{:,.0f}".format(total_amount) }}</strong></div>
+  <div class="stat-card"><small>Scheduled Visits</small><strong>{{ visits | length }}</strong></div>
+</div>
+
+<div class="panel" style="margin-bottom: 20px;">
+  <h2 class="section-title" style="margin-bottom: 12px;">My Bookings</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Code</th><th>Property</th><th>Amount</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for b in bookings %}
+          <tr>
+            <td>{{ b.booking_code }}</td>
+            <td>{{ b.property.title if b.property else b.property_id }}</td>
+            <td>₹ {{ "{:,.0f}".format(b.booking_amount or 0) }}</td>
+            <td><span class="badge-soft">{{ b.status }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="muted">You have no bookings yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h2 class="section-title" style="margin-bottom: 12px;">Scheduled Site Visits</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>ID</th><th>Property</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for v in visits %}
+          <tr>
+            <td>{{ v.id }}</td>
+            <td>{{ v.property.title if v.property else v.property_id }}</td>
+            <td>{{ v.visit_date.strftime('%Y-%m-%d %H:%M') if v.visit_date else '—' }}</td>
+            <td><span class="badge-soft">{{ v.status }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="muted">No site visits scheduled yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

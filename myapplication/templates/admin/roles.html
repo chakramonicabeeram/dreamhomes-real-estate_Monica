@@ -1,0 +1,21 @@
+<!-- myapplication/templates/admin/roles.html -->
+{% extends "base.html" %}
+{% block title %}Roles Directory — Dream Homes{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span class="eyebrow">RBAC</span><h1 class="admin-title">Roles Directory</h1></div>
+  <a class="btn btn-outline" href="{{ url_for('admin.users') }}">Back to Users</a>
+</div>
+<div class="grid-3">
+  {% for r in roles %}
+    <div class="panel">
+      <h3 class="section-title">{{ r.title }}</h3>
+      <p class="muted">{{ r.description }}</p>
+      <p><strong>Users:</strong> {{ r.user_count }}</p>
+      <div class="row-actions">
+        {% for p in r.permissions %}<span class="badge-soft">{{ p }}</span>{% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

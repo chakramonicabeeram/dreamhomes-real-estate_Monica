@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Property' if mode == 'edit' else 'Add Property' }} — Dream Homes{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">Inventory Management</span>
+    <h1 class="admin-title">{{ 'Edit Property' if mode == 'edit' else 'Add New Property' }}</h1>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('property.list_properties') }}">Back to Catalog</a>
+</div>
+
+<form
+  class="panel"
+  method="post"
+  enctype="multipart/form-data"
+  action="{{ url_for('property.edit_property', property_id=prop.id) if mode == 'edit' else url_for('property.create_property') }}"
+  style="display: grid; gap: 14px; max-width: 900px;"
+>
+  <div class="grid-2">
+    <div>
+      <label for="prop-code">Property Code *</label>
+      <input id="prop-code" class="form-control" type="text" name="property_code" required value="{{ prop.property_code if prop else request.form.get('property_code', '') }}" placeholder="DH-V-101" />
+    </div>
+    <div>
+      <label for="prop-title">Title *</label>
+      <input id="prop-title" class="form-control" type="text" name="title" required value="{{ prop.title if prop else request.form.get('title', '') }}" placeholder="Horizon Villa 101" />
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div>
+      <label for="prop-type">Property Type *</label>
+      {% set st = prop.property_type if prop else request.form.get('property_type', 'Plot') %}
+      <select id="prop-type" class="form-select" name="property_type" required>
+        {% for t in ['Plot', 'Villa', 'Apartment', 'Independent House', 'Commercial', 'Shop', 'Office'] %}
+          <option value="{{ t }}" {% if st == t %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="prop-project">Project</label>
+      {% set sp = prop.project_id if prop else request.form.get('project_id', '') %}
+      <select id="prop-project" class="form-select" name="project_id">
+        <option value="">Select Project</option>
+        {% for proj in projects %}
+          <option value="{{ proj.id }}" {% if sp|string == proj.id|string %}selected{% endif %}>{{ proj.project_name }} ({{ proj.project_code }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="prop-status">Status *</label>
+      {% set ss = prop.status if prop else request.form.get('status', 'Available') %}
+      <select id="prop-status" class="form-select" name="status" required>
+        {% for s in ['Available', 'Booking Pending Approval', 'Reserved', 'Booked', 'Sold'] %}
+          <option value="{{ s }}" {% if ss == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div><label>Phase</label><input class="form-control" type="text" name="phase" value="{{ prop.phase if prop else '' }}" placeholder="Phase 1" /></div>
+    <div><label>Sector</label><input class="form-control" type="text" name="sector" value="{{ prop.sector if prop else '' }}" placeholder="Sector A" /></div>
+    <div><label>Facing</label><input class="form-control" type="text" name="facing" value="{{ prop.facing if prop else '' }}" placeholder="East" /></div>
+  </div>
+
+  <div class="grid-3">
+    <div><label>Location *</label><input class="form-control" type="text" name="location" required value="{{ prop.location if prop else '' }}" /></div>
+    <div><label>City *</label><input class="form-control" type="text" name="city" required value="{{ prop.city if prop else '' }}" /></div>
+    <div><label>Area (sq ft)</label><input class="form-control" type="number" step="0.01" min="0" name="area_sqft" value="{{ prop.area_sqft if prop and prop.area_sqft is not none else '' }}" /></div>
+  </div>
+
+  <div class="grid-2">
+    <div><label>Price (₹) *</label><input class="form-control" type="number" step="0.01" min="0" name="price" required value="{{ prop.price if prop else '' }}" /></div>
+    <div><label>Image URL (optional)</label><input class="form-control" type="text" name="image_url" value="{{ prop.image_url if prop else '' }}" placeholder="https://..." /></div>
+  </div>
+
+  <div class="grid-2">
+    <div><label>Upload Cover Image</label><input class="form-control" type="file" name="image_file" accept=".png,.jpg,.jpeg,.webp,.gif" /></div>
+    <div><label>Upload Gallery Images (multiple)</label><input class="form-control" type="file" name="gallery_files" accept=".png,.jpg,.jpeg,.webp,.gif" multiple /></div>
+  </div>
+
+  <div>
+    <label>Description</label>
+    <textarea class="form-control" name="description" rows="4">{{ prop.description if prop else '' }}</textarea>
+  </div>
+
+  <button class="btn btn-primary" type="submit">{{ 'Save Changes' if mode == 'edit' else 'Create Property' }}</button>
+</form>
+{% endblock %}

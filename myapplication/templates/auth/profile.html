@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}My Profile — Dream Homes{% endblock %}
+{% block content %}
+<div class="auth-box panel" style="max-width: 560px;">
+  <span class="eyebrow">Account Settings</span>
+  <h1 class="section-title" style="font-size: 28px; margin-bottom: 6px;">My Profile</h1>
+  <p class="muted" style="margin-top: 0;">Update your contact details for Dream Homes notifications and bookings.</p>
+
+  {% if user.profile_photo %}
+    <div style="margin: 12px 0;">
+      <img
+        src="{{ url_for('static', filename=user.profile_photo) }}"
+        alt="Profile photo"
+        style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border);"
+      />
+    </div>
+  {% endif %}
+
+  <form
+    method="post"
+    action="{{ url_for('auth.profile') }}"
+    enctype="multipart/form-data"
+    style="display: grid; gap: 14px; margin-top: 14px;"
+  >
+    {% if csrf_token is defined %}
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    {% endif %}
+
+    <div>
+      <label for="profile-name">Full Name *</label>
+      <input
+        id="profile-name"
+        class="form-control"
+        type="text"
+        name="full_name"
+        value="{{ user.full_name or '' }}"
+        required
+        minlength="2"
+        pattern="[A-Za-z ]{2,80}"
+        title="Use letters and spaces only (at least 2 characters)."
+      />
+    </div>
+
+    <div>
+      <label for="profile-email">Email Address</label>
+      <input id="profile-email" class="form-control" type="email" value="{{ user.email or '' }}" disabled />
+    </div>
+
+    <div>
+      <label for="profile-phone">Mobile Number</label>
+      <input
+        id="profile-phone"
+        class="form-control"
+        type="tel"
+        name="phone"
+        value="{{ phone_value }}"
+        pattern="[0-9+\-\s]{7,20}"
+        placeholder="Phone number"
+      />
+    </div>
+
+    <div>
+      <label for="profile-photo">Profile Photo (PNG, JPG, JPEG, WEBP)</label>
+      <input
+        id="profile-photo"
+        class="form-control"
+        type="file"
+        name="profile_photo"
+        accept=".png,.jpg,.jpeg,.webp"
+      />
+    </div>
+
+    <div>
+      <label for="profile-role">Account Role</label>
+      <input id="profile-role" class="form-control" type="text" value="{{ user.role or 'customer' }}" disabled />
+    </div>
+
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px;">
+      <button class="btn btn-gold" type="submit">Save Profile</button>
+      <a class="btn btn-primary" href="{{ url_for('customer.dashboard') }}">Back to Portal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+<!-- myapplication/templates/admin/user_form.html -->
+{% extends "base.html" %}
+{% block title %}{{ 'Edit User' if mode == 'edit' else 'Add User' }} — Dream Homes{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span class="eyebrow">User Management</span><h1 class="admin-title">{{ 'Edit User' if mode == 'edit' else 'Add User' }}</h1></div>
+  <a class="btn btn-outline" href="{{ url_for('admin.users') }}">Back to Users</a>
+</div>
+<form class="panel" method="post" enctype="multipart/form-data" style="max-width: 640px; display: grid; gap: 14px;">
+  <div><label>Full Name *</label><input class="form-control" type="text" name="full_name" required minlength="2" value="{{ user.full_name if user else '' }}" /></div>
+  <div><label>Email *</label><input class="form-control" type="email" name="email" required value="{{ user.email if user else '' }}" /></div>
+  <div><label>Phone</label><input class="form-control" type="tel" name="phone" value="{{ phone_value or '' }}" /></div>
+  <div class="grid-2">
+    <div>
+      <label>Role *</label>
+      <select class="form-select" name="role" required>
+        {% for r in role_choices %}
+          <option value="{{ r }}" {% if user and user.role == r %}selected{% endif %}>{{ r.replace('_', ' ')|title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Approval Status *</label>
+      <select class="form-select" name="approval_status" required>
+        {% for s in approval_choices %}
+          <option value="{{ s }}" {% if user and user.approval_status == s %}selected{% endif %}>{{ s|title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <div><label>Password {{ '(leave blank to keep)' if mode == 'edit' else '(optional for Google-only users)' }}</label><input class="form-control" type="password" name="password" minlength="6" /></div>
+  <div><label>Profile Photo</label><input class="form-control" type="file" name="profile_photo" accept=".png,.jpg,.jpeg,.webp" /></div>
+  <button class="btn btn-primary" type="submit">{{ 'Save Changes' if mode == 'edit' else 'Create User' }}</button>
+</form>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Dream Homes — Real Estate &amp; Property CRM{% endblock %}
+{% block content %}
+<section class="hero-banner">
+  <span class="eyebrow">Master Township &amp; Property Inventory</span>
+  <h1>Discover Your Next Home at Dream Homes</h1>
+  <p>Explore plots, villas, apartments, and commercial spaces with transparent availability, site visits, and booking workflows.</p>
+  <div class="row-actions" style="margin-top: 20px; gap: 12px;">
+    <a class="btn btn-gold" href="{{ url_for('property.list_properties') }}">Browse Properties</a>
+    {% if not session.get("user_id") %}
+      <a class="btn btn-outline" href="{{ url_for('auth.login') }}">Portal Login</a>
+    {% endif %}
+  </div>
+</section>
+
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">Featured Inventory</span>
+    <h1 class="admin-title">Latest Properties</h1>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('property.list_properties') }}">View All Properties</a>
+</div>
+
+{% if properties %}
+  <div class="grid-3" style="margin-bottom: 32px;">
+    {% for prop in properties %}
+      <article class="prop-card">
+        {% if prop.image_url %}
+          {% set img_src = prop.image_url if (prop.image_url.startswith('http://') or prop.image_url.startswith('https://')) else url_for('static', filename=prop.image_url) %}
+          <img src="{{ img_src }}" alt="{{ prop.title }}" />
+        {% endif %}
+        <div class="prop-card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <span class="badge-soft">{{ prop.property_type }}</span>
+            <span class="muted" style="font-size: 12px; font-weight: 700;">{{ prop.status }}</span>
+          </div>
+          <h2 class="section-title" style="margin: 4px 0 0;">{{ prop.title }}</h2>
+          <p class="muted" style="margin: 0; font-size: 13px;">{{ prop.location }}, {{ prop.city }} ({{ prop.property_code }})</p>
+          <p class="muted" style="margin: 0; font-size: 13px;">
+            {% if prop.area_sqft %}{{ prop.area_sqft }} sq ft{% endif %}
+            {% if prop.phase %} • {{ prop.phase }}{% endif %}
+          </p>
+          <div style="margin-top: auto; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <span class="prop-price">₹ {{ "{:,.0f}".format(prop.price or 0) }}</span>
+            <a class="btn btn-primary" href="{{ url_for('property.property_detail', property_id=prop.id) }}">Details</a>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="panel" style="margin-bottom: 32px;">
+    <p class="muted" style="margin: 0;">No properties added yet. Sign in as an administrator or sales manager to add property units.</p>
+  </div>
+{% endif %}
+
+<div class="grid-2">
+  <div class="panel">
+    <span class="eyebrow">Active Developments</span>
+    <h2 class="section-title" style="margin-top: 4px;">Projects</h2>
+    {% if projects %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Code</th><th>Name</th><th>City</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for proj in projects %}
+              <tr>
+                <td>{{ proj.project_code }}</td>
+                <td>{{ proj.project_name }}</td>
+                <td>{{ proj.city or "—" }}</td>
+                <td><span class="badge-soft">{{ proj.project_status }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted" style="margin: 0;">No active projects listed yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <span class="eyebrow">Direct Enquiry</span>
+    <h2 class="section-title" style="margin-top: 4px;">Request Call Back</h2>
+    <form method="post" action="{{ url_for('property.submit_enquiry') }}" style="display: grid; gap: 12px;">
+      <div>
+        <label for="enq-name">Full Name *</label>
+        <input id="enq-name" class="form-control" type="text" name="full_name" required minlength="2" placeholder="Your Full Name" />
+      </div>
+      <div>
+        <label for="enq-phone">Phone Number *</label>
+        <input id="enq-phone" class="form-control" type="tel" name="phone" required pattern="[0-9+\-\s]{7,20}" placeholder="Phone Number" />
+      </div>
+      <div>
+        <label for="enq-email">Email Address (for auto-confirmation)</label>
+        <input id="enq-email" class="form-control" type="email" name="email" placeholder="you@example.com" />
+      </div>
+      <div>
+        <label for="enq-type">Preferred Property Type</label>
+        <input id="enq-type" class="form-control" type="text" name="preferred_type" placeholder="Plot, Villa, Apartment" />
+      </div>
+      <div>
+        <label for="enq-notes">Notes</label>
+        <textarea id="enq-notes" class="form-control" name="notes" rows="3" placeholder="Budget or requirement notes"></textarea>
+      </div>
+      <button class="btn btn-gold" type="submit">Submit Enquiry</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Dream Homes — Real Estate CRM{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  {% set role_name = (current_role or session.get("role") or "")|lower %}
+  {% set unread_count = unread_notifications|default(0) %}
+
+  <nav class="portal-nav">
+    <div class="nav-inner">
+      <a class="navbar-brand brand" href="{{ url_for('property.home') }}">Dream <span>Homes</span></a>
+      <div class="nav-links">
+        <a class="nav-link" href="{{ url_for('property.home') }}">Home</a>
+        <a class="nav-link" href="{{ url_for('property.list_properties') }}">Properties</a>
+
+        {% if session.get("user_id") %}
+          {% if role_name in ("super_admin", "admin", "sales_manager", "sales_agent", "accounts_exec", "doc_exec", "site_coordinator") %}
+            <a class="nav-link" href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+            <a class="nav-link" href="{{ url_for('admin.projects') }}">Projects</a>
+            <a class="nav-link" href="{{ url_for('admin.bookings') }}">Bookings</a>
+            {% if role_name in ("super_admin", "admin", "sales_manager", "doc_exec") %}
+              <a class="nav-link" href="{{ url_for('property.create_property') }}">Add Property</a>
+            {% endif %}
+            {% if role_name in ("super_admin", "admin") %}
+              <a class="nav-link" href="{{ url_for('admin.users') }}">Users</a>
+            {% endif %}
+          {% elif role_name == "broker" %}
+            <a class="nav-link" href="{{ url_for('customer.broker_dashboard') }}">Broker Portal</a>
+          {% else %}
+            <a class="nav-link" href="{{ url_for('customer.dashboard') }}">Customer Portal</a>
+          {% endif %}
+
+          {% if unread_count > 0 %}
+            <span class="badge-soft">{{ unread_count }} unread</span>
+          {% endif %}
+
+          <a class="nav-link" href="{{ url_for('auth.profile') }}">{{ session.get("full_name") or "Profile" }}</a>
+          <a class="btn btn-outline" href="{{ url_for('auth.logout') }}">Logout</a>
+        {% else %}
+          <a class="btn btn-outline" href="{{ url_for('auth.login') }}">Login</a>
+          <a class="btn btn-gold" href="{{ url_for('auth.register') }}">Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-area" role="region" aria-label="Notifications">
+        {% for category, message in messages %}
+          <div class="flash-item flash-{{ category|default('info') }}" data-category="{{ category|default('info') }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="portal-wrap">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="portal-footer">
+    <b>Dream <span>Homes</span></b>
+    <p style="margin: 6px 0 0;">Real Estate &amp; Customer Relationship Management System</p>
+  </footer>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

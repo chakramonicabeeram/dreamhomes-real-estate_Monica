@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Dream Homes{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">Operations Overview</span>
+    <h1 class="admin-title">Admin Dashboard</h1>
+  </div>
+  <div class="row-actions">
+    <a class="btn btn-gold" href="{{ url_for('property.create_property') }}">Add Property</a>
+    <a class="btn btn-outline" href="{{ url_for('admin.projects') }}">Projects</a>
+    <a class="btn btn-outline" href="{{ url_for('admin.bookings') }}">Bookings</a>
+    {% if session.get('role') in ('super_admin', 'admin') %}
+      <a class="btn btn-primary" href="{{ url_for('admin.users') }}">Manage Users</a>
+      <a class="btn btn-outline" href="{{ url_for('admin.roles') }}">Roles</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-4" style="margin-bottom: 18px;">
+  <div class="stat-card"><small>Total Properties</small><strong>{{ stats.total_properties }}</strong></div>
+  <div class="stat-card"><small>Available Units</small><strong>{{ stats.available }}</strong></div>
+  <div class="stat-card"><small>Reserved / Pending</small><strong>{{ stats.reserved }}</strong></div>
+  <div class="stat-card"><small>Sold Units</small><strong>{{ stats.sold }}</strong></div>
+</div>
+
+<div class="grid-4" style="margin-bottom: 20px;">
+  <div class="stat-card"><small>Registered Users</small><strong>{{ users_count }}</strong></div>
+  <div class="stat-card"><small>Active Projects</small><strong>{{ projects_count }}</strong></div>
+  <div class="stat-card"><small>Total Bookings</small><strong>{{ stats.total_bookings }}</strong></div>
+  <div class="stat-card"><small>Total Leads</small><strong>{{ stats.total_leads }}</strong></div>
+</div>
+
+<div class="panel">
+  <h2 class="section-title" style="margin-bottom: 12px;">Recent Automatic Email Logs</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Recipient</th><th>Subject</th><th>Status</th><th>Time</th></tr></thead>
+      <tbody>
+        {% for e in recent_emails %}
+          <tr>
+            <td>{{ e.recipient }}</td>
+            <td>{{ e.subject }}</td>
+            <td><span class="badge-soft">{{ e.status }}</span></td>
+            <td>{{ e.created_at.strftime('%Y-%m-%d %H:%M') if e.created_at else '—' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="muted">No email logs yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

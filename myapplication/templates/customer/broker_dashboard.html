@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Broker Portal — Dream Homes{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">Channel Partner Portal</span>
+    <h1 class="admin-title">Broker Dashboard</h1>
+  </div>
+  <div class="row-actions">
+    <a class="btn btn-gold" href="{{ url_for('property.list_properties') }}">View Available Properties</a>
+    <a class="btn btn-outline" href="{{ url_for('auth.profile') }}">My Profile</a>
+  </div>
+</div>
+
+{% set total_amount = bookings | map(attribute='booking_amount') | select('number') | sum %}
+<div class="grid-2" style="margin-bottom: 20px;">
+  <div class="stat-card"><small>Referred Bookings</small><strong>{{ bookings | length }}</strong></div>
+  <div class="stat-card"><small>Total Booking Volume</small><strong>₹ {{ "{:,.0f}".format(total_amount) }}</strong></div>
+</div>
+
+<div class="panel">
+  <form class="admin-filters" method="get" action="{{ url_for('customer.broker_dashboard') }}">
+    <select name="status">
+      <option value="">All Statuses</option>
+      <option value="Pending Approval" {% if status_filter == 'Pending Approval' %}selected{% endif %}>Pending Approval</option>
+      <option value="Confirmed" {% if status_filter == 'Confirmed' %}selected{% endif %}>Confirmed</option>
+      <option value="Rejected" {% if status_filter == 'Rejected' %}selected{% endif %}>Rejected</option>
+    </select>
+    <button class="btn btn-primary" type="submit">Filter</button>
+  </form>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Code</th><th>Property</th><th>Amount</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for b in bookings %}
+          <tr>
+            <td>{{ b.booking_code }}</td>
+            <td>{{ b.property.title if b.property else b.property_id }}</td>
+            <td>₹ {{ "{:,.0f}".format(b.booking_amount or 0) }}</td>
+            <td><span class="badge-soft">{{ b.status }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="muted">No referred bookings recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

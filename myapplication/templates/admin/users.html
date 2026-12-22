@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Users — Dream Homes{% endblock %}
+{% block content %}
+<div class="admin-header">
+  <div>
+    <span class="eyebrow">Access Control</span>
+    <h1 class="admin-title">Users</h1>
+    <p class="admin-subtitle">Manage accounts, roles, contact info, profile photos, and approval workflows.</p>
+  </div>
+  <div class="row-actions">
+    <a class="btn btn-gold" href="{{ url_for('admin.add_user') }}">Add User</a>
+    <a class="btn btn-outline" href="{{ url_for('admin.roles') }}">Roles Directory</a>
+    <a class="btn btn-outline" href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+  </div>
+</div>
+
+<div class="admin-card">
+  <form class="admin-filters" method="get" action="{{ url_for('admin.users') }}">
+    <input type="text" name="q" value="{{ search or '' }}" placeholder="Search name, email, or phone..." />
+    <select name="role">
+      <option value="">All Roles</option>
+      {% for r in role_choices or [] %}
+        <option value="{{ r }}" {% if role_filter == r %}selected{% endif %}>{{ r.replace('_', ' ')|title }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">All Statuses</option>
+      {% for s in approval_choices or [] %}
+        <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s|title }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-primary" type="submit">Filter</button>
+    {% if search or role_filter or status_filter %}
+      <a class="btn btn-outline" href="{{ url_for('admin.users') }}">Reset</a>
+    {% endif %}
+  </form>
+
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr><th>ID</th><th>Avatar</th><th>Full Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+          {% set status_val = (u.approval_status or 'pending')|lower %}
+          <tr>
+            <td>{{ u.id }}</td>
+            <td>
+              {% if u.profile_photo %}
+                <img class="avatar-sm" src="{{ url_for('static', filename=u.profile_photo) }}" alt="{{ u.full_name }}" />
+              {% else %}
+                <span class="avatar-sm">{{ (u.full_name or 'U')[0]|upper }}</span>
+              {% endif %}
+            </td>
+            <td><strong>{{ u.full_name }}</strong></td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.phone or '—' }}</td>
+            <td><span class="badge-soft">{{ (u.role or 'customer').replace('_', ' ')|title }}</span></td>
+            <td><span class="status-pill">{{ status_val }}</span></td>
+            <td>
+              <div class="row-actions">
+                <a class="btn-sm btn-outline" href="{{ url_for('admin.view_user', user_id=u.id) }}">View</a>
+                <a class="btn-sm btn-navy" href="{{ url_for('admin.edit_user', user_id=u.id) }}">Edit</a>
+                {% if status_val != 'approved' %}
+                  <form class="inline-form" method="post" action="{{ url_for('admin.set_user_status', user_id=u.id, status='approved') }}">
+                    <button class="btn-sm btn-approve" type="submit">Approve</button>
+                  </form>
+                {% endif %}
+                {% if status_val != 'hold' %}
+                  <form class="inline-form" method="post" action="{{ url_for('admin.set_user_status', user_id=u.id, status='hold') }}">
+                    <button class="btn-sm btn-hold" type="submit">Hold</button>
+                  </form>
+                {% endif %}
+                {% if status_val != 'rejected' %}
+                  <form class="inline-form" method="post" action="{{ url_for('admin.set_user_status', user_id=u.id, status='rejected') }}">
+                    <button class="btn-sm btn-reject" type="submit">Reject</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="muted">No users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
