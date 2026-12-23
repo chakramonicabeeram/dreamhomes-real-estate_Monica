@@ -1,0 +1,34 @@
+.featured-properties {
+  padding: 60px 50px;
+  text-align: center;
+  background-color: #f8fafc;
+}
+
+.featured-properties h2 {
+  color: #1e3a5f;
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.featured-properties > p {
+  color: #64748b;
+  margin-bottom: 35px;
+}
+
+.property-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+  .featured-properties {
+    padding: 40px 20px;
+  }
+
+  .property-list {
+    grid-template-columns: 1fr;
+  }
+}
