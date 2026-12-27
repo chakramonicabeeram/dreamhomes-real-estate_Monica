@@ -1,40 +1,80 @@
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from "react";
+import { apiRequest } from "../../api/client";
+import "../../styles/customer_style.css";
 
-function BrokerDashboard() {
+export default function BrokerDashboard() {
+  const [bookings, setBookings] = useState([]);
+  const [statusFilter, setStatusFilter] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  async function loadBookings(nextStatus = statusFilter) {
+    setError("");
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (nextStatus) params.set("status", nextStatus);
+      const query = params.toString();
+      const data = await apiRequest(
+        `/api/portal/broker-dashboard${query ? `?${query}` : ""}`
+      );
+      setBookings(data.bookings || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadBookings(statusFilter);
+  }, [statusFilter]);
+
   return (
-    <main className="page-container">
-      <h1 className="page-heading">Broker Dashboard</h1>
-      <p className="page-description">
-        Welcome to your DreamHomes broker account.
-      </p>
+    <div className="customer-container">
+      <h2>Broker / Channel Partner Dashboard</h2>
+      {error && <div className="alert alert-danger">{error}</div>}
 
-      <div className="dashboard-grid">
-        <div className="dashboard-card">
-          <h3>Manage Properties</h3>
-          <p>View available property listings.</p>
-          <Link to="/properties" className="primary-btn">
-            View Properties
-          </Link>
-        </div>
-
-        <div className="dashboard-card">
-          <h3>My Account</h3>
-          <p>Access your broker account.</p>
-          <Link to="/login" className="primary-btn">
-            Account Login
-          </Link>
-        </div>
-
-        <div className="dashboard-card">
-          <h3>Homepage</h3>
-          <p>Return to the DreamHomes homepage.</p>
-          <Link to="/" className="primary-btn">
-            Go Home
-          </Link>
-        </div>
+      <div className="filter-bar">
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+        >
+          <option value="">All Statuses</option>
+          <option value="Pending Approval">Pending Approval</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Booked">Booked</option>
+          <option value="Rejected">Rejected</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
       </div>
-    </main>
-  )
-}
 
-export default BrokerDashboard
+      {loading ? (
+        <p>Loading referred bookings...</p>
+      ) : (
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Property</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {bookings.map((b) => (
+              <tr key={b.id}>
+                <td>{b.booking_code}</td>
+                <td>{b.property_title}</td>
+                <td>{b.customer_name}</td>
+                <td>₹{Number(b.booking_amount || 0).toLocaleString()}</td>
+                <td>{b.status}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}

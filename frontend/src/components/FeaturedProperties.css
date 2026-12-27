@@ -1,31 +1,108 @@
+
 .featured-properties {
-  padding: 60px 50px;
+  padding: 75px 6%;
+  background: #f5f7fa;
   text-align: center;
-  background-color: #f8fafc;
 }
 
 .featured-properties h2 {
-  color: #1e3a5f;
-  font-size: 32px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
+  color: #10243a;
+  font-size: 34px;
+  font-weight: 800;
 }
 
 .featured-properties > p {
-  color: #64748b;
-  margin-bottom: 35px;
+  margin-bottom: 40px;
+  color: #718096;
+  font-size: 15px;
 }
 
 .property-list {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 25px;
-  max-width: 1200px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  max-width: 1250px;
   margin: 0 auto;
+  text-align: left;
 }
 
-@media (max-width: 768px) {
+.property-card {
+  overflow: hidden;
+  border: 1px solid #e6eaf0;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 5px 20px rgba(16, 36, 58, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.property-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(16, 36, 58, 0.12);
+}
+
+.property-card > img,
+.property-image-placeholder {
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
+
+.property-image-placeholder {
+  display: grid;
+  place-items: center;
+  background: #e9eef4;
+  color: #718096;
+}
+
+.property-info {
+  padding: 22px;
+}
+
+.property-info h3 {
+  margin: 0 0 14px;
+  color: #10243a;
+  font-size: 20px;
+}
+
+.property-info p {
+  margin: 9px 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.property-info h4 {
+  margin: 17px 0;
+  color: #a47d36;
+  font-size: 22px;
+}
+
+.property-info .primary-btn {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 11px 19px;
+  border-radius: 6px;
+  background: #10243a;
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.property-info .primary-btn:hover {
+  background: #c9a45c;
+  color: #10243a;
+}
+
+@media (max-width: 900px) {
+  .property-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
   .featured-properties {
-    padding: 40px 20px;
+    padding: 50px 18px;
   }
 
   .property-list {

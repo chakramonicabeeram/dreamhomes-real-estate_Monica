@@ -2,7 +2,7 @@
 from datetime import datetime
 from functools import wraps
 
-from flask import Blueprint, jsonify, request, session
+from flask import Blueprint, current_app, jsonify, request, session
 
 from extensions import db
 from models import (
@@ -11,13 +11,17 @@ from models import (
     Notification,
     Project,
     Property,
-    PropertyImage,
     SiteVisit,
     User,
 )
 from myapplication.services.mailer import send_auto_email
-from myapplication.routes.auth import _log_audit, _start_session, EMAIL_RE
-
+from myapplication.routes.auth import (
+    _log_audit,
+    _start_session,
+    _generate_reset_token,
+    _verify_reset_token,
+    EMAIL_RE,
+)
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -57,6 +61,9 @@ def login_required(view):
                 "Your account is awaiting administrator approval.",
                 403,
             )
+
+        if not user.is_active:
+            return error("Your account is inactive.", 403)
 
         return view(*args, **kwargs)
 
@@ -206,7 +213,16 @@ def api_login():
     role = (user.role or "customer").lower()
     approval = (user.approval_status or "approved").lower()
 
-    if role != "customer" and role not in ADMIN_ROLES and approval != "approved":
+    if role == "broker" and approval != "approved":
+        return error(
+            "Your account is awaiting administrator approval.",
+            403,
+        )
+
+    if role not in ("customer", "broker") and role not in ADMIN_ROLES:
+        return error("Your account role is not authorized.", 403)
+
+    if role in ("customer", "broker") and approval != "approved":
         return error(
             "Your account is awaiting administrator approval.",
             403,
@@ -284,14 +300,20 @@ def api_register():
         send_auto_email(
             user.email,
             "DreamHomes CRM - Account Active",
-            f"Hi {user.full_name},\n\nYour {role} account is active. You can sign in now.",
+            (
+                f"Hi {user.full_name},\n\n"
+                f"Your {role} account is active. You can sign in now."
+            ),
         )
         message = "Registration complete! You can sign in now."
     else:
         send_auto_email(
             user.email,
             "DreamHomes CRM - Registration Received",
-            f"Hi {user.full_name},\n\nYour broker registration is pending administrator approval.",
+            (
+                f"Hi {user.full_name},\n\n"
+                "Your broker registration is pending administrator approval."
+            ),
         )
         message = "Registration submitted! Waiting for admin approval."
 
@@ -323,6 +345,111 @@ def api_logout():
     })
 
 
+@api_bp.post("/auth/forgot-password")
+def api_forgot_password():
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or "").strip().lower()
+
+    if not email or not EMAIL_RE.match(email):
+        return error("Please enter a valid email address.")
+
+    user = User.query.filter_by(email=email).first()
+
+    # Always return the same response to avoid revealing registered emails.
+    response = {
+        "success": True,
+        "message": (
+            "If an account exists with that email, "
+            "a password reset link has been sent."
+        ),
+    }
+
+    if not user or not user.is_active:
+        return jsonify(response)
+
+    token = _generate_reset_token(user)
+
+    frontend_url = (
+        current_app.config.get("FRONTEND_URL")
+        or "http://localhost:5173"
+    ).rstrip("/")
+
+    reset_url = f"{frontend_url}/reset-password/{token}"
+
+    email_body = (
+        f"Hi {user.full_name},\n\n"
+        "We received a request to reset your DreamHomes CRM password.\n\n"
+        f"Use this link to choose a new password:\n{reset_url}\n\n"
+        "This link expires in one hour. If you did not request this, "
+        "you can ignore this email.\n\n"
+        "DreamHomes Real Estate"
+    )
+
+    send_auto_email(
+        user.email,
+        "DreamHomes CRM - Password Reset",
+        email_body,
+    )
+
+    return jsonify(response)
+
+
+@api_bp.post("/auth/reset-password")
+def api_reset_password():
+    data = request.get_json(silent=True) or {}
+
+    token = (data.get("token") or "").strip()
+    password = data.get("password") or ""
+    confirm_password = data.get("confirm_password") or ""
+
+    if not token:
+        return error("Password reset token is required.")
+
+    if len(password) < 6:
+        return error("Password must be at least 6 characters.")
+
+    if password != confirm_password:
+        return error("Passwords do not match.")
+
+    user = _verify_reset_token(token)
+
+    if not user:
+        return error(
+            "This password reset link is invalid or has expired.",
+            400,
+        )
+
+    if not user.is_active:
+        return error("This account is inactive.", 403)
+
+    user.set_password(password)
+
+    _log_audit(
+        user.id,
+        "PASSWORD_RESET",
+        "User",
+        user.id,
+        "Password reset through React frontend",
+    )
+
+    db.session.commit()
+
+    send_auto_email(
+        user.email,
+        "DreamHomes CRM - Password Changed",
+        (
+            f"Hi {user.full_name},\n\n"
+            "Your DreamHomes CRM password has been changed successfully. "
+            "If you did not make this change, please contact support."
+        ),
+    )
+
+    return jsonify({
+        "success": True,
+        "message": "Your password has been reset. You can now sign in.",
+    })
+
+
 # ---------------- PROPERTIES ----------------
 
 @api_bp.get("/properties")
@@ -336,7 +463,6 @@ def api_properties():
 
     if search:
         like = f"%{search}%"
-
         query = query.filter(
             Property.title.ilike(like)
             | Property.location.ilike(like)
@@ -357,9 +483,7 @@ def api_properties():
 
     return jsonify({
         "success": True,
-        "properties": [
-            property_data(prop) for prop in properties
-        ],
+        "properties": [property_data(prop) for prop in properties],
     })
 
 
@@ -428,12 +552,8 @@ def api_customer_dashboard():
     return jsonify({
         "success": True,
         "user": user_data(user),
-        "bookings": [
-            booking_data(item) for item in bookings
-        ],
-        "visits": [
-            visit_data(item) for item in visits
-        ],
+        "bookings": [booking_data(item) for item in bookings],
+        "visits": [visit_data(item) for item in visits],
         "notifications": [
             {
                 "id": item.id,
@@ -466,9 +586,7 @@ def api_broker_dashboard():
     return jsonify({
         "success": True,
         "user": user_data(user),
-        "bookings": [
-            booking_data(item) for item in bookings
-        ],
+        "bookings": [booking_data(item) for item in bookings],
     })
 
 
@@ -504,13 +622,9 @@ def api_create_booking(property_id):
     user = current_user()
 
     try:
-        amount = float(
-            data.get("booking_amount") or prop.price or 0
-        )
-
+        amount = float(data.get("booking_amount") or prop.price or 0)
         if amount <= 0:
             raise ValueError
-
     except (ValueError, TypeError):
         return error("Booking amount must be greater than zero.")
 
@@ -521,9 +635,7 @@ def api_create_booking(property_id):
         property_id=prop.id,
         customer_id=user.id,
         broker_id=(
-            user.id
-            if (user.role or "").lower() == "broker"
-            else None
+            user.id if (user.role or "").lower() == "broker" else None
         ),
         booking_amount=amount,
         status="Pending Approval",
@@ -536,9 +648,7 @@ def api_create_booking(property_id):
     db.session.flush()
 
     for staff in User.query.filter(
-        User.role.in_(
-            ("super_admin", "admin", "sales_manager")
-        )
+        User.role.in_(("super_admin", "admin", "sales_manager"))
     ).all():
         db.session.add(Notification(
             user_id=staff.id,
@@ -553,7 +663,10 @@ def api_create_booking(property_id):
         send_auto_email(
             user.email,
             f"DreamHomes CRM - Booking Request {booking.booking_code}",
-            f"Hi {user.full_name},\n\nYour booking request for {prop.title} is pending approval.",
+            (
+                f"Hi {user.full_name},\n\n"
+                f"Your booking request for {prop.title} is pending approval."
+            ),
         )
 
     _log_audit(
@@ -597,9 +710,7 @@ def api_schedule_visit(property_id):
     notes = (data.get("notes") or "").strip()
 
     if not visitor_name or not visitor_phone:
-        return error(
-            "Visitor name and phone number are required."
-        )
+        return error("Visitor name and phone number are required.")
 
     try:
         visit_date = datetime.fromisoformat(
@@ -613,9 +724,7 @@ def api_schedule_visit(property_id):
         customer_id=user.id,
         visit_date=visit_date,
         status="Scheduled",
-        notes=(
-            f"{visitor_name} ({visitor_phone}) - {notes}"
-        ).strip(" -"),
+        notes=f"{visitor_name} ({visitor_phone}) - {notes}".strip(" -"),
     )
 
     db.session.add(visit)
@@ -624,7 +733,11 @@ def api_schedule_visit(property_id):
         send_auto_email(
             user.email,
             f"DreamHomes CRM - Site Visit Scheduled ({prop.title})",
-            f"Hi {user.full_name},\n\nYour site visit for {prop.title} is scheduled for {visit_date.strftime('%Y-%m-%d %H:%M')}.",
+            (
+                f"Hi {user.full_name},\n\n"
+                f"Your site visit for {prop.title} is scheduled for "
+                f"{visit_date.strftime('%Y-%m-%d %H:%M')}."
+            ),
         )
 
     db.session.commit()
@@ -651,7 +764,6 @@ def api_admin_users():
 
     if search:
         like = f"%{search}%"
-
         query = query.filter(
             User.full_name.ilike(like)
             | User.email.ilike(like)
@@ -661,7 +773,5 @@ def api_admin_users():
 
     return jsonify({
         "success": True,
-        "users": [
-            user_data(user) for user in users
-        ],
+        "users": [user_data(user) for user in users],
     })

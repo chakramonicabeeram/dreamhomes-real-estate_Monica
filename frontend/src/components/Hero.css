@@ -1,76 +1,114 @@
 
 .hero {
-  background: linear-gradient(135deg, #eaf1f8, #d5e3f1);
-  padding: 80px 30px;
-  text-align: center;
+  position: relative;
+  overflow: hidden;
+  padding: 100px 6% 110px;
+  background:
+    linear-gradient(110deg, rgba(12, 31, 51, 0.97), rgba(21, 48, 72, 0.88)),
+    linear-gradient(135deg, #183650, #10243a);
+  color: white;
+}
+
+.hero-content {
+  max-width: 1150px;
+  margin: 0 auto;
+}
+
+.hero-eyebrow {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: #d6b875;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 3px;
 }
 
 .hero h1 {
-  font-size: 42px;
-  color: #1e3a5f;
-  margin-bottom: 15px;
+  margin: 0 0 20px;
+  color: white;
+  font-size: clamp(38px, 5vw, 62px);
+  line-height: 1.13;
+  letter-spacing: -1.8px;
+}
+
+.hero h1 span {
+  color: #d6b875;
 }
 
 .hero p {
-  font-size: 18px;
-  color: #526579;
-  margin-bottom: 35px;
+  max-width: 600px;
+  margin-bottom: 38px;
+  color: #d3dce6;
+  font-size: 17px;
+  line-height: 1.8;
 }
 
 .search-box {
   display: flex;
-  justify-content: center;
-  align-items: center;
+  align-items: end;
   gap: 15px;
-  max-width: 900px;
-  margin: 0 auto;
+  max-width: 950px;
   padding: 20px;
-  background: #ffffff;
   border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  background: white;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
 }
 
-.search-box input,
-.search-box select {
+.search-field {
+  display: flex;
   flex: 1;
-  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.search-field label {
+  color: #26394d;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.search-field input,
+.search-field select {
+  width: 100%;
+  box-sizing: border-box;
   padding: 14px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 15px;
+  border: 1px solid #dce2e9;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: #26394d;
+  font-size: 14px;
 }
 
 .search-box button {
-  background: #1e3a5f;
-  color: white;
+  padding: 15px 24px;
   border: none;
-  padding: 14px 22px;
-  border-radius: 6px;
+  border-radius: 7px;
+  background: #c9a45c;
+  color: #10243a;
+  font-size: 14px;
+  font-weight: 800;
   cursor: pointer;
-  font-size: 15px;
 }
 
 .search-box button:hover {
-  background: #2563eb;
+  background: #e0c17e;
 }
 
 @media (max-width: 768px) {
   .hero {
-    padding: 50px 20px;
+    padding: 65px 20px;
   }
 
   .hero h1 {
-    font-size: 30px;
+    font-size: 38px;
   }
 
   .search-box {
     flex-direction: column;
+    align-items: stretch;
   }
 
-  .search-box input,
-  .search-box select,
   .search-box button {
     width: 100%;
-    box-sizing: border-box;
   }
 }

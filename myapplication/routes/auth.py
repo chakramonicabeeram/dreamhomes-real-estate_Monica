@@ -250,6 +250,8 @@ def google_login():
 
     state = secrets.token_urlsafe(24)
     session["google_oauth_state"] = state
+    if request.args.get("client") == "react":
+        session["oauth_client"] = "react"
 
     params = urlencode(
         {
@@ -373,6 +375,10 @@ def google_callback():
     _start_session(user)
     _log_audit(user.id, "LOGIN_GOOGLE", "User", user.id, f"Email: {user.email}")
     db.session.commit()
+
+    if request.args.get("client") == "react" or session.pop("oauth_client", None) == "react":
+        frontend_url = current_app.config.get("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+        return redirect(f"{frontend_url}/auth/callback")
 
     flash(f"Signed in with Google as {user.full_name}.", "success")
     return _redirect_by_role(session["role"])
